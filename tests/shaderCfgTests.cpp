@@ -3842,7 +3842,7 @@ void TestCustomVintrpMovTranslation() {
   mixed_ps_info.input_num = 1;
   options.input_info.pixel = &mixed_ps_info;
   auto mixed_result = RecompileForTest(mixed_shader, options);
-  // P0 + I * (P1 - P0) + J * (P2 - P0): two OpFSub deltas folded in with two Fma.
+  // P0 + I * (P1 - P0) + J * (P2 - P0): two OpFSub deltas and two Fma.
   Check(SpirvHasDecorationValue(mixed_result.spirv, 11u, 5286u) &&
             SpirvInstructionOpcodeCount(mixed_result.spirv, 131u) == 2u &&
             SpirvExtInstCount(mixed_result.spirv, 50u) == 2u,
