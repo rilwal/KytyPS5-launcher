@@ -262,7 +262,6 @@ constexpr auto SHARED = std::to_array<std::string_view>({
     "readback-tiled-images",
     "readback-storage-images",
     "sync-raw-image-buffers",
-    "ps5-pro",
     "console-language",
     "user-name",
     "network-connected",

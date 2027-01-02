@@ -245,7 +245,7 @@ void TestPluginRows() {
 		Check(row.live == (row.help.find("next starts") == std::string::npos),
 		      "rows that aren't live say they wait for the next boot");
 	}
-	Check(std::ranges::count(rows, true, &Launcher::Settings::Row::shared) == 17,
+	Check(std::ranges::count(rows, true, &Launcher::Settings::Row::shared) == 16,
 	      "every setting named as shared is one");
 	const auto flush =
 	    std::ranges::find(rows, std::string("flush-draws"), &Launcher::Settings::Row::key);
