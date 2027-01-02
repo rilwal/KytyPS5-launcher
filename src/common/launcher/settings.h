@@ -34,6 +34,7 @@ struct Row {
 	std::vector<std::string> choices; // Choice only
 	std::string              default_value;
 	bool                     live = false;
+	bool                     shared = false; // With the player's other devices (lc_scope)
 	// One of the plugin's own settings rather than a game setting: text or a folder, which game
 	// settings can't be, or a value the plugin needs itself (the language it lists trophies in).
 	// The plugin passes these to the games it starts with SettingFlag; the launcher sends the rest

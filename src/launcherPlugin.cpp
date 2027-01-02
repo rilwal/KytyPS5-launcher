@@ -275,6 +275,7 @@ private:
 			s.default_value = row.default_value.c_str();
 			s.group         = GROUP;
 			s.live          = row.live;
+			s.scope         = row.shared ? LC_SCOPE_SHARED : LC_SCOPE_DEVICE;
 			switch (row.kind) {
 				case Settings::Row::Kind::Toggle: s.kind = LC_SETTING_TOGGLE; break;
 				case Settings::Row::Kind::Text: s.kind = LC_SETTING_TEXT; break;

@@ -18,6 +18,8 @@
           ]
         }
       },
+      "scope": "device",
+      "pinned": null,
       "value": {
         "Text": "1"
       },
