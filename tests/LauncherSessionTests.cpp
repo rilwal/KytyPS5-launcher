@@ -240,9 +240,13 @@ void TestPluginRows() {
 		      "game settings are toggles and choices");
 		Check(row.live == Launcher::Settings::IsLive(row.key), "rows say whether they're live");
 		Check(!row.help.empty(), "every row says what it does");
+		Check(!row.shared || row.kind != Launcher::Settings::Row::Kind::Folder,
+		      "a folder is always this device's");
 		Check(row.live == (row.help.find("next starts") == std::string::npos),
 		      "rows that aren't live say they wait for the next boot");
 	}
+	Check(std::ranges::count(rows, true, &Launcher::Settings::Row::shared) == 16,
+	      "every setting named as shared is one");
 	const auto flush =
 	    std::ranges::find(rows, std::string("flush-draws"), &Launcher::Settings::Row::key);
 	Check(flush != rows.end() && flush->choices.front() == "0" && flush->choices.back() == "5000" &&

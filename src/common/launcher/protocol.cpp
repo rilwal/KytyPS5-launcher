@@ -159,6 +159,7 @@ static Json SettingJson(const Setting& s) {
 	        {"label", s.label},
 	        {"help", s.help},
 	        {"kind", std::move(kind)},
+	        {"scope", "device"}, // It's this game's
 	        {"value", SettingValue(s, s.value)},
 	        {"default", SettingValue(s, s.default_value)}};
 }
@@ -457,7 +458,7 @@ std::vector<std::string> SelfTest(const std::string& dir) {
 
 	if (const auto msg = host("accepted")) {
 		// The API Kyty speaks (session.cpp)
-		expect("accepted", msg->api == 6 && msg->title == "Demon's Souls");
+		expect("accepted", msg->api == 8 && msg->title == "Demon's Souls");
 	}
 	if (const auto msg = host("setting")) {
 		expect("setting", msg->key == "api_key" && msg->value == "0123456789ABCDEF");

@@ -26,7 +26,7 @@ static constexpr const char* ENV_SESSION  = "LAUNCHER_SESSION";
 
 // The plugin API version Kyty speaks. It uses unlocked.at and messages newer than API 1, and the
 // on-screen keyboard (osk) from API 4.
-static constexpr int PLUGIN_API = 6;
+static constexpr int PLUGIN_API = 8;
 
 // Minimum time between two updates of one activity.
 static constexpr auto ACTIVITY_INTERVAL = std::chrono::milliseconds(100);

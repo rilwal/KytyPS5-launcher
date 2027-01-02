@@ -29,7 +29,7 @@ extern "C" {
 #endif
 
 /* The plugin API version the library speaks. */
-#define LC_PLUGIN_API 6
+#define LC_PLUGIN_API 8
 
 typedef struct lc_session lc_session;
 
@@ -91,7 +91,9 @@ typedef struct lc_callbacks {
 	   the library also starts or stops the capture itself. */
 	void (*pause)(void *user, bool pause);
 	/* The player chose an overlay item: `value` is NULL for an action, "true"/"false" for a
-	   toggle, the option's value for a choice. */
+	   toggle, the option's value for a choice. To a plugin runner: the player pressed one of its
+	   LC_SETTING_ACTION rows (`value` NULL) or picked what one of its `install` LC_SETTING_PATH
+	   rows installs (`value` the path, or the paths one per line). */
 	void (*invoke)(void *user, const char *key, const char *value);
 	/* A live setting changed while the game runs, by the emulator's own key; `value` is NULL for
 	   the default. To a plugin runner: one of its own settings' values, sent for each stored value
@@ -184,6 +186,13 @@ typedef struct lc_achievement {
 	/* When it was unlocked (Unix seconds), if `unlocked`. */
 	bool    unlocked;
 	int64_t unlocked_at;
+	/* Progress towards it, when it counts something (a progressive trophy); `total` 0 when it
+	   doesn't, or when the emulator doesn't know, which keeps what the launcher has. */
+	uint32_t current;
+	uint32_t total;
+	/* The trophy set it belongs to, by name, for a game with several (each game of a collection);
+	   NULL or "" for the game's own. The launcher pages through sets in the order a list names them. */
+	const char *set;
 } lc_achievement;
 
 /* The game's full list, once per session, before unlocks. */
@@ -191,6 +200,7 @@ void lc_achievements(lc_session *session, const lc_achievement *list, size_t cou
 /* LC_UNLOCKED_NOW for `at` when the emulator doesn't know when; 0 means at an unknown time. */
 #define LC_UNLOCKED_NOW INT64_MIN
 void lc_unlocked(lc_session *session, const char *id, int64_t at);
+/* Progress towards a counting achievement, as it changes. */
 void lc_achievement_progress(lc_session *session, const char *id, uint32_t current,
                              uint32_t total);
 
@@ -206,18 +216,38 @@ typedef enum lc_setting_kind {
 	LC_SETTING_PATH = 4,
 } lc_setting_kind;
 
+/* Files a picker shows: by extension ("pup", no dot) or by name with * and ? ("PS3UPDAT.PUP",
+   "*.rap"), both ignoring case */
+typedef struct lc_pick_filter {
+	const char        *label;
+	const char *const *extensions;
+	size_t             extension_count;
+	const char *const *patterns;
+	size_t             pattern_count;
+} lc_pick_filter;
+
 /* What an LC_SETTING_PATH row's picker picks */
 typedef struct lc_path_pick {
 	bool        file;     /* A file, else a folder */
 	const char *title;    /* What the picker says it's for; NULL uses the label */
 	const char *start;    /* Where it opens if there's nothing better; "~" is home. May be NULL */
-	bool        multiple; /* A list of them, each choice adding to it */
+	bool        multiple; /* A list of them, each choice adding to it (a file pick: several files) */
+	/* Files shown; none shows every file in a file pick, and none in a folder pick */
+	const lc_pick_filter *filters;
+	size_t                filter_count;
 } lc_path_pick;
 
 typedef struct lc_option {
 	const char *value;
 	const char *label;
 } lc_option;
+
+/* Whose setting it is: what suits this machine (its speed, its screen, its folders and programs), or
+   the player's taste, which their other devices can share. A path or a secret is always the device's. */
+typedef enum lc_scope {
+	LC_SCOPE_DEVICE = 0,
+	LC_SCOPE_SHARED = 1,
+} lc_scope;
 
 typedef struct lc_setting {
 	const char     *key;
@@ -236,6 +266,14 @@ typedef struct lc_setting {
 	const char *group;
 	/* A runner's game settings (lc_game_settings): it can change while a game runs */
 	bool live;
+	/* An LC_SETTING_PATH or LC_SETTING_TEXT runner setting whose value is the plugin's to install (a
+	   firmware update, a key), and isn't kept: what the player picks or types arrives as
+	   lc_callbacks.invoke with the row's key (paths one per line for a `multiple` pick). The row's
+	   `value` is the plugin's own ("Firmware 4.92", the key it has), which it changes by calling
+	   lc_settings again. */
+	bool install;
+	/* A runner's settings (lc_settings, lc_game_settings); overlay items aren't kept */
+	lc_scope scope;
 } lc_setting;
 
 /* Replaces the quick-menu items. */

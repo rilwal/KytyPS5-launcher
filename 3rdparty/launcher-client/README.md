@@ -11,7 +11,7 @@ private and this fork is public. Once the launcher is public, this goes back
 to being a submodule. Don't edit it here: change it in the
 launcher, then copy it again.
 
-Copied from: 4cc649425198dc06b7e75a13d5870639442d1616 (2026-11-02)
+Copied from: 65f1e01471927dc13f7587d9e3a81b001fc53cd1 (2027-01-02)
 
 To update, from a checkout of the launcher:
 

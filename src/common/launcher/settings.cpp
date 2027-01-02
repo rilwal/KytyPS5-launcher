@@ -251,6 +251,27 @@ const std::array ENTRIES = {
            "How strongly the controller vibrates, in percent.", true},
 };
 
+// The settings the player's other devices can share: how games should run, and the player's taste.
+// The rest depend on this machine: its speed, driver, display, sound and folders.
+constexpr auto SHARED = std::to_array<std::string_view>({
+    "hide-cursor",
+    "splash",
+    "tessellation",
+    "occlusion-queries",
+    "readback-linear-images",
+    "readback-tiled-images",
+    "readback-storage-images",
+    "sync-raw-image-buffers",
+    "console-language",
+    "user-name",
+    "network-connected",
+    "emulate-psn",
+    "skip-notice-screen",
+    "playgo-hack",
+    "controller-volume",
+    "controller-vibration",
+});
+
 const Entry* Find(std::string_view key) {
 	const auto it = std::ranges::find(ENTRIES, key, &Entry::key);
 	return it != ENTRIES.end() ? &*it : nullptr;
@@ -320,6 +341,7 @@ std::vector<Row> PluginRows() {
 		row.section       = std::string(e->section);
 		row.default_value = ValueOf(*e, defaults);
 		row.live          = e->live;
+		row.shared        = std::ranges::find(SHARED, e->key) != SHARED.end();
 		row.help          = std::string(e->help);
 		if (!e->live) {
 			row.help += fmt::format("{}{}", row.help.empty() ? "" : " ", RESTART_NOTE);
